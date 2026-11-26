@@ -219,8 +219,9 @@ def run_map_singer(Ne, mut_map_filename, recomb_map_filename, start, end, vcf_pr
     script_dir = os.path.dirname(os.path.realpath(__file__))
     singer_executable = os.path.join(script_dir, "singer") 
     
-    start_cmd = f"{singer_executable} -Ne {Ne} -mut_map {mut_map_filename} -recomb_map {recomb_map_filename} -input {vcf_prefix} -output {output_prefix} -start {start} -end {end} -polar {polar} -n {num_iters} -thin {thin} -ploidy {ploidy}"    
-    debug_cmd = f"{singer_executable} -Ne {Ne} -mut_map {mut_map_filename} -recomb_map {recomb_map_filename} -input {vcf_prefix} -output {output_prefix} -start {start} -end {end} -polar {polar} -n {num_iters} -thin {thin} -debug -ploidy {ploidy}"    
+    # [DB 2026.11.26 - -m 0 and -r 0 are workarounds a bug reported here ttps://github.com/popgenmethods/SINGER/pull/24/changes/31a0f2a75ff39d4cc3058220b295ee63f9dacc4d]
+    start_cmd = f"{singer_executable} -Ne {Ne} -m 0 -r 0 -mut_map {mut_map_filename} -recomb_map {recomb_map_filename} -input {vcf_prefix} -output {output_prefix} -start {start} -end {end} -polar {polar} -n {num_iters} -thin {thin} -ploidy {ploidy}"    
+    debug_cmd = f"{singer_executable} -Ne {Ne} -m 0 -r 0 -mut_map {mut_map_filename} -recomb_map {recomb_map_filename} -input {vcf_prefix} -output {output_prefix} -start {start} -end {end} -polar {polar} -n {num_iters} -thin {thin} -debug -ploidy {ploidy}"    
 
     seeded_start_cmd = start_cmd + f" -seed {seed}"
     print(seeded_start_cmd)
@@ -246,8 +247,9 @@ def resume_map_singer(Ne, mut_map_filename, recomb_map_filename, start, end, vcf
     script_dir = os.path.dirname(os.path.realpath(__file__))
     singer_executable = os.path.join(script_dir, "singer")
 
-    resume_cmd = f"{singer_executable} -Ne {Ne} -mut_map {mut_map_filename} -recomb_map {recomb_map_filename} -input {vcf_prefix} -output {output_prefix} -start {start} -end {end} -polar {polar} -n {num_iters} -thin {thin} -resume" 
-    debug_cmd = f"{singer_executable} -Ne {Ne} -mut_map {mut_map_filename} -recomb_filename {recomb_map_filename} -input {vcf_prefix} -output {output_prefix} -start {start} -end {end} -polar {polar} -n {num_iters} -thin {thin} -debug"
+    # [DB 2026.11.26 - -m 0 and -r 0 are workarounds a bug reported here ttps://github.com/popgenmethods/SINGER/pull/24/changes/31a0f2a75ff39d4cc3058220b295ee63f9dacc4d]
+    resume_cmd = f"{singer_executable} -Ne {Ne} -m 0 -r 0 -mut_map {mut_map_filename} -recomb_map {recomb_map_filename} -input {vcf_prefix} -output {output_prefix} -start {start} -end {end} -polar {polar} -n {num_iters} -thin {thin} -resume" 
+    debug_cmd = f"{singer_executable} -Ne {Ne} -m 0 -r 0 -mut_map {mut_map_filename} -recomb_filename {recomb_map_filename} -input {vcf_prefix} -output {output_prefix} -start {start} -end {end} -polar {polar} -n {num_iters} -thin {thin} -debug"
       
     seeded_resume_cmd = resume_cmd + f" -seed {seed}"
     print(seeded_resume_cmd)
@@ -300,7 +302,6 @@ def main():
             resume_rate_singer(args.Ne, args.m, args.m*args.ratio, args.start, args.end, args.vcf, args.output, args.n, args.thin, args.polar, args.seed)
         else:
             run_rate_singer(args.Ne, args.m, args.m*args.ratio, args.start, args.end, args.vcf, args.output, args.n, args.thin, args.polar, args.ploidy, args.seed) 
-    return 
 
     if args.mut_map and not args.m:
         args.m = compute_average_rate(args.mut_map, args.start, args.end) 
